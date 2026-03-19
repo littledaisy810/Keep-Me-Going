@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Keep Me Going — The Release Journal</title>
+<meta name="description" content="A free journaling tool to help you write down, release, and move forward. Burn or tear your thoughts away — and keep only what matters.">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #FAF7F2; --warm-white: #FFFDF9; --ink: #1C1A17; --ink-muted: #6B6560; --ink-faint: #B5B0A8;
+    --ember: #C8451A; --ember-light: #F5E8E2; --ember-mid: #E8896A;
+    --tear: #3D5A47; --tear-light: #E4EDE7; --gold: #C9A84C;
+    --border: rgba(28,26,23,0.1); --border-strong: rgba(28,26,23,0.18);
+    --shadow: 0 2px 24px rgba(28,26,23,0.07); --shadow-lifted: 0 12px 48px rgba(28,26,23,0.11);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--cream); color: var(--ink); line-height: 1.7; }
+
+  /* NAV */
+  nav { display: flex; align-items: center; justify-content: space-between; padding: 1.25rem 2rem; background: var(--warm-white); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 50; }
+  .nav-logo { font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 500; color: var(--ink); text-decoration: none; }
+  .nav-logo span { color: var(--ember); font-style: italic; }
+  .nav-links { display: flex; gap: 1.5rem; align-items: center; }
+  .nav-link { font-size: 13px; color: var(--ink-muted); text-decoration: none; transition: color 0.15s; }
+  .nav-link:hover { color: var(--ink); }
+  .nav-cta { background: var(--ink); color: white; padding: 8px 18px; border-radius: 8px; font-size: 13px; font-weight: 500; text-decoration: none; transition: background 0.15s; }
+  .nav-cta:hover { background: #2E2C29; }
+  @media (max-width: 600px) { .nav-links .nav-link { display: none; } }
+
+  /* HERO */
+  .hero { padding: 6rem 2rem 5rem; text-align: center; max-width: 680px; margin: 0 auto; }
+  .hero-badge { display: inline-flex; align-items: center; gap: 6px; background: var(--ember-light); color: var(--ember); font-size: 11px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; padding: 5px 14px; border-radius: 99px; border: 1px solid rgba(200,69,26,0.2); margin-bottom: 1.75rem; }
+  .hero h1 { font-family: 'Playfair Display', serif; font-size: clamp(36px, 6vw, 58px); font-weight: 500; line-height: 1.15; color: var(--ink); margin-bottom: 1.25rem; letter-spacing: -0.02em; }
+  .hero h1 em { color: var(--ember); font-style: italic; }
+  .hero-sub { font-size: 17px; color: var(--ink-muted); max-width: 480px; margin: 0 auto 2.5rem; line-height: 1.7; }
+  .hero-btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .btn-primary { background: var(--ink); color: white; padding: 13px 28px; border-radius: 10px; font-size: 15px; font-weight: 500; text-decoration: none; transition: background 0.15s; }
+  .btn-primary:hover { background: #2E2C29; }
+  .btn-secondary { background: var(--warm-white); color: var(--ink); padding: 13px 28px; border-radius: 10px; font-size: 15px; font-weight: 500; text-decoration: none; border: 1px solid var(--border-strong); transition: background 0.15s; }
+  .btn-secondary:hover { background: var(--cream); }
+  .hero-note { font-size: 12px; color: var(--ink-faint); margin-top: 1.25rem; }
+
+  /* PREVIEW MOCKUP */
+  .mockup-section { padding: 0 2rem 5rem; display: flex; justify-content: center; }
+  .mockup { background: var(--warm-white); border: 1px solid var(--border); border-radius: 16px; box-shadow: var(--shadow-lifted); max-width: 580px; width: 100%; overflow: hidden; }
+  .mockup-bar { background: var(--cream); border-bottom: 1px solid var(--border); padding: 10px 16px; display: flex; align-items: center; gap: 8px; }
+  .mockup-dot { width: 10px; height: 10px; border-radius: 50%; }
+  .mockup-dot:nth-child(1) { background: #F0997B; }
+  .mockup-dot:nth-child(2) { background: #FAC775; }
+  .mockup-dot:nth-child(3) { background: #9FE1CB; }
+  .mockup-url { flex: 1; background: var(--warm-white); border: 1px solid var(--border); border-radius: 6px; padding: 4px 12px; font-size: 11px; color: var(--ink-faint); text-align: center; margin: 0 8px; }
+  .mockup-body { padding: 2rem; }
+  .mockup-label { font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-faint); margin-bottom: 10px; font-weight: 500; }
+  .mockup-text { font-family: 'Playfair Display', serif; font-style: italic; font-size: 15px; color: var(--ink-muted); line-height: 1.8; border-left: 2px solid var(--ember-light); padding-left: 1rem; margin-bottom: 1.5rem; }
+  .mockup-actions { display: flex; gap: 10px; }
+  .mockup-btn { flex: 1; padding: 10px; border-radius: 8px; font-size: 13px; font-weight: 500; text-align: center; }
+  .mockup-save { background: var(--tear-light); color: var(--tear); border: 1px solid rgba(61,90,71,0.2); }
+  .mockup-burn { background: var(--ember); color: white; }
+
+  /* HOW IT WORKS */
+  .section { padding: 5rem 2rem; max-width: 900px; margin: 0 auto; }
+  .section-label { font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold); font-weight: 500; margin-bottom: 12px; }
+  .section-title { font-family: 'Playfair Display', serif; font-size: clamp(26px, 4vw, 38px); font-weight: 500; color: var(--ink); margin-bottom: 1rem; line-height: 1.25; }
+  .section-title em { color: var(--ember); font-style: italic; }
+  .section-sub { font-size: 16px; color: var(--ink-muted); max-width: 500px; margin-bottom: 3rem; line-height: 1.7; }
+
+  .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.5rem; }
+  .step { background: var(--warm-white); border: 1px solid var(--border); border-radius: 14px; padding: 1.5rem; }
+  .step-num { font-family: 'Playfair Display', serif; font-size: 32px; color: var(--ember-light); font-weight: 500; margin-bottom: 10px; line-height: 1; }
+  .step-title { font-size: 15px; font-weight: 500; color: var(--ink); margin-bottom: 6px; }
+  .step-desc { font-size: 13px; color: var(--ink-muted); line-height: 1.6; }
+
+  /* FEATURES */
+  .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.25rem; }
+  .feature { padding: 1.5rem; border-radius: 14px; border: 1px solid var(--border); background: var(--warm-white); }
+  .feature-icon { font-size: 24px; margin-bottom: 10px; display: block; }
+  .feature-title { font-size: 14px; font-weight: 500; color: var(--ink); margin-bottom: 5px; }
+  .feature-desc { font-size: 13px; color: var(--ink-muted); line-height: 1.6; }
+
+  /* DIVIDER */
+  .divider { border: none; border-top: 1px solid var(--border); max-width: 900px; margin: 0 auto; }
+
+  /* SHOP */
+  .shop-section { padding: 5rem 2rem; max-width: 900px; margin: 0 auto; }
+  .shop-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.25rem; margin-top: 2.5rem; }
+  .shop-card { background: var(--warm-white); border: 1px solid var(--border); border-radius: 14px; padding: 1.75rem; display: flex; flex-direction: column; gap: 8px; text-decoration: none; transition: all 0.15s; }
+  .shop-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lifted); border-color: var(--border-strong); }
+  .shop-card-icon { font-size: 28px; margin-bottom: 4px; display: block; }
+  .shop-card-title { font-size: 15px; font-weight: 500; color: var(--ink); }
+  .shop-card-desc { font-size: 13px; color: var(--ink-muted); line-height: 1.6; flex: 1; }
+  .shop-card-link { font-size: 12px; color: var(--ember); font-weight: 500; margin-top: 4px; }
+
+  .coffee-card { background: #FBF5F0; border-color: rgba(111,78,55,0.2); }
+  .coffee-card:hover { background: #F5EAE1; }
+
+  /* QUOTE */
+  .quote-section { padding: 5rem 2rem; background: var(--warm-white); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); text-align: center; }
+  .quote-inner { max-width: 560px; margin: 0 auto; }
+  .big-quote { font-family: 'Playfair Display', serif; font-size: clamp(20px, 3.5vw, 30px); font-style: italic; color: var(--ink); line-height: 1.5; margin-bottom: 1rem; }
+  .quote-attr { font-size: 12px; color: var(--ink-faint); letter-spacing: 0.06em; text-transform: uppercase; }
+
+  /* CTA */
+  .cta-section { padding: 6rem 2rem; text-align: center; max-width: 600px; margin: 0 auto; }
+  .cta-section h2 { font-family: 'Playfair Display', serif; font-size: clamp(26px, 4vw, 38px); font-weight: 500; color: var(--ink); margin-bottom: 1rem; line-height: 1.25; }
+  .cta-section h2 em { color: var(--ember); font-style: italic; }
+  .cta-section p { font-size: 16px; color: var(--ink-muted); margin-bottom: 2rem; }
+
+  /* FOOTER */
+  footer { border-top: 1px solid var(--border); padding: 2rem; text-align: center; font-size: 12px; color: var(--ink-faint); background: var(--warm-white); }
+  footer a { color: var(--ink-muted); text-decoration: none; }
+  footer a:hover { color: var(--ink); }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="#" class="nav-logo">Keep Me <span>Going</span></a>
+  <div class="nav-links">
+    <a href="#how" class="nav-link">How it works</a>
+    <a href="#shop" class="nav-link">Shop</a>
+    <a href="keep-me-going-app.html" class="nav-cta">Open Journal →</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-badge">🔥 Free forever · No sign-up needed</div>
+  <h1>Write it down.<br>Then <em>let it go.</em></h1>
+  <p class="hero-sub">A private journal for the thoughts you need to release — not revisit. Write your frustrations, fears, and heavy feelings. Then burn them or tear them away.</p>
+  <div class="hero-btns">
+    <a href="keep-me-going-app.html" class="btn-primary">Start writing for free</a>
+    <a href="#how" class="btn-secondary">See how it works</a>
+  </div>
+  <p class="hero-note">Private by design · Stored only on your device · No account needed</p>
+</section>
+
+<!-- MOCKUP -->
+<div class="mockup-section">
+  <div class="mockup">
+    <div class="mockup-bar">
+      <div class="mockup-dot"></div>
+      <div class="mockup-dot"></div>
+      <div class="mockup-dot"></div>
+      <div class="mockup-url">keepmegoing.app</div>
+    </div>
+    <div class="mockup-body">
+      <div class="mockup-label">Write it down</div>
+      <div class="mockup-text">I'm so tired of feeling like I have to hold it all together. Today was just too much and I don't know where to put this feeling anymore...</div>
+      <div class="mockup-actions">
+        <div class="mockup-btn mockup-save">Save to journal</div>
+        <div class="mockup-btn mockup-burn">🔥 Burn it</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- HOW IT WORKS -->
+<section class="section" id="how">
+  <div class="section-label">How it works</div>
+  <h2 class="section-title">Three steps to feeling <em>lighter</em></h2>
+  <p class="section-sub">No complicated setup. No accounts. Just you, the page, and the release.</p>
+
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">01</div>
+      <div class="step-title">Write freely</div>
+      <div class="step-desc">Open the journal and write whatever is weighing on you. No one will ever read it. There's no judgement here — just an empty page waiting.</div>
+    </div>
+    <div class="step">
+      <div class="step-num">02</div>
+      <div class="step-title">Choose: save or release</div>
+      <div class="step-desc">Want to keep it? Save it to your private journal. Want to let it go? Choose to burn the page or tear it out — watch it disappear with a satisfying animation.</div>
+    </div>
+    <div class="step">
+      <div class="step-num">03</div>
+      <div class="step-title">Receive a reminder</div>
+      <div class="step-desc">After every release, an affirmation appears — a gentle reminder that you are not your hard moments, and that letting go is an act of strength.</div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- FEATURES -->
+<section class="section">
+  <div class="section-label">What's inside</div>
+  <h2 class="section-title">Everything you need. <em>Nothing you don't.</em></h2>
+
+  <div class="features-grid">
+    <div class="feature">
+      <span class="feature-icon">🔒</span>
+      <div class="feature-title">Completely private</div>
+      <div class="feature-desc">Your entries are stored only on your own device. No servers, no cloud, no one reading your words.</div>
+    </div>
+    <div class="feature">
+      <span class="feature-icon">🔥</span>
+      <div class="feature-title">Burn or tear</div>
+      <div class="feature-desc">Choose your release. Watch the page burn with a flame animation, or tear it out and throw it away. Both feel satisfying for different reasons.</div>
+    </div>
+    <div class="feature">
+      <span class="feature-icon">📖</span>
+      <div class="feature-title">Save what matters</div>
+      <div class="feature-desc">Some entries deserve to be kept. Your saved journal lets you revisit moments of growth, gratitude, and clarity whenever you need them.</div>
+    </div>
+    <div class="feature">
+      <span class="feature-icon">🌿</span>
+      <div class="feature-title">Mood tagging</div>
+      <div class="feature-desc">Tag each entry with how you're feeling — overwhelmed, anxious, hopeful, grateful. Over time, you start to see your own patterns.</div>
+    </div>
+    <div class="feature">
+      <span class="feature-icon">✨</span>
+      <div class="feature-title">Affirmations after release</div>
+      <div class="feature-desc">Every time you release something, a handpicked affirmation appears to help you close that chapter and move forward with intention.</div>
+    </div>
+    <div class="feature">
+      <span class="feature-icon">📱</span>
+      <div class="feature-title">Works on any device</div>
+      <div class="feature-desc">Open it on your phone, tablet, or laptop. No app to download, no updates to install. Just open and write.</div>
+    </div>
+  </div>
+</section>
+
+<!-- QUOTE -->
+<div class="quote-section">
+  <div class="quote-inner">
+    <div class="big-quote">"You don't have to carry every thought forever. Some things are meant to be written down — and then let go."</div>
+    <div class="quote-attr">— Keep Me Going</div>
+  </div>
+</div>
+
+<!-- SHOP -->
+<section class="shop-section" id="shop">
+  <div class="section-label">Our products</div>
+  <h2 class="section-title">Take the journal <em>offline</em> too</h2>
+  <p style="font-size:16px;color:var(--ink-muted);max-width:500px;line-height:1.7;">If you love the journal experience, we also make physical stickers, printable journals, and mood-tracking colouring books — all designed around the same idea: express, release, and keep going.</p>
+
+  <div class="shop-cards">
+    <a href="https://www.ebay.com/usr/keepmegoing325" target="_blank" class="shop-card">
+      <span class="shop-card-icon">🛍️</span>
+      <div class="shop-card-title">Keep Me Going on eBay</div>
+      <div class="shop-card-desc">Motivational stickers, physical journals, and mood tracker colouring books. Shipped to your door.</div>
+      <div class="shop-card-link">Shop on eBay →</div>
+    </a>
+    <a href="https://payhip.com/KeepMeGoing" target="_blank" class="shop-card">
+      <span class="shop-card-icon">📄</span>
+      <div class="shop-card-title">Digital downloads on Payhip</div>
+      <div class="shop-card-desc">Downloadable stickers, mood tracker colouring book, and journal. Buy once, download instantly and print at home.</div>
+      <div class="shop-card-link">Download on Payhip →</div>
+    </a>
+    <a href="https://buymeacoffee.com/keepmegoing" target="_blank" class="shop-card coffee-card">
+      <span class="shop-card-icon">☕</span>
+      <div class="shop-card-title">Buy me a coffee</div>
+      <div class="shop-card-desc">This journal is free and always will be. If it's helped you, a coffee goes a long way in keeping it going.</div>
+      <div class="shop-card-link" style="color:#6F4E37;">Support the maker →</div>
+    </a>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <h2>Ready to feel <em>lighter?</em></h2>
+  <p>It takes less than a minute to start. No sign-up, no cost, no catch.</p>
+  <a href="keep-me-going-app.html" class="btn-primary" style="display:inline-block;">Open the journal →</a>
+  <p style="font-size:12px;color:var(--ink-faint);margin-top:1rem;">Free forever · Private by design · Made in Australia 🌿</p>
+</section>
+
+<footer>
+  <p>
+    Keep Me Going © 2026 · Made with care in Australia ·
+    <a href="https://www.ebay.com/usr/keepmegoing325">eBay Shop</a> ·
+    <a href="https://payhip.com/KeepMeGoing">Payhip</a> ·
+    <a href="https://buymeacoffee.com/keepmegoing">Buy Me a Coffee</a>
+  </p>
+</footer>
+
+</body>
+</html>

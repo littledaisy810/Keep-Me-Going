@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Keep Me Going — Release Journal</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #FAF7F2; --warm-white: #FFFDF9; --ink: #1C1A17; --ink-muted: #6B6560; --ink-faint: #B5B0A8;
+    --ember: #C8451A; --ember-light: #F5E8E2; --ember-mid: #E8896A;
+    --tear: #3D5A47; --tear-light: #E4EDE7; --gold: #C9A84C;
+    --coffee: #6F4E37; --coffee-light: #F0E8E0;
+    --border: rgba(28,26,23,0.1); --border-strong: rgba(28,26,23,0.2);
+    --shadow: 0 2px 24px rgba(28,26,23,0.07); --shadow-lifted: 0 8px 40px rgba(28,26,23,0.13);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--cream); color: var(--ink); min-height: 100vh; }
+  .shell { display: grid; grid-template-columns: 1fr; min-height: 100vh; }
+  @media (min-width: 900px) { .shell { grid-template-columns: 320px 1fr; } .sidebar { display: flex !important; } .sidebar-toggle { display: none !important; } }
+
+  .sidebar { background: var(--warm-white); border-right: 1px solid var(--border); display: none; flex-direction: column; height: 100vh; position: sticky; top: 0; overflow: hidden; }
+  .sidebar.open { display: flex; position: fixed; left: 0; top: 0; width: 300px; z-index: 100; box-shadow: var(--shadow-lifted); }
+  .sidebar-header { padding: 2rem 1.5rem 1.25rem; border-bottom: 1px solid var(--border); flex-shrink: 0; }
+  .logo { font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 500; color: var(--ink); margin-bottom: 2px; }
+  .logo span { color: var(--ember); font-style: italic; }
+  .sidebar-sub { font-size: 11px; color: var(--ink-faint); letter-spacing: 0.08em; text-transform: uppercase; }
+  .tab-row { display: flex; padding: 1rem 1.5rem 0; border-bottom: 1px solid var(--border); flex-shrink: 0; }
+  .tab { font-size: 12px; font-weight: 500; color: var(--ink-muted); padding: 6px 0 10px; margin-right: 20px; border: none; background: none; cursor: pointer; border-bottom: 2px solid transparent; transition: color 0.15s, border-color 0.15s; white-space: nowrap; }
+  .tab.active { color: var(--ink); border-bottom-color: var(--ink); }
+  .tab-panel { display: none; flex: 1; overflow-y: auto; flex-direction: column; }
+  .tab-panel.active { display: flex; }
+
+  .empty-state { padding: 2rem 1.5rem; text-align: center; color: var(--ink-faint); font-size: 13px; line-height: 1.6; }
+  .empty-state .icon { font-size: 28px; margin-bottom: 10px; display: block; }
+  .entry-card { padding: 0.9rem 1.5rem; cursor: pointer; border-bottom: 1px solid var(--border); transition: background 0.12s; position: relative; }
+  .entry-card:hover { background: var(--cream); }
+  .entry-card-date { font-size: 10px; color: var(--ink-faint); letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 4px; display: flex; align-items: center; gap: 6px; }
+  .dot-saved { width: 6px; height: 6px; border-radius: 50%; background: var(--tear); display: inline-block; flex-shrink: 0; }
+  .entry-card-preview { font-size: 13px; color: var(--ink-muted); line-height: 1.5; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; font-family: 'Playfair Display', serif; font-style: italic; }
+  .entry-card-delete { position: absolute; right: 1rem; top: 50%; transform: translateY(-50%); background: none; border: none; color: var(--ink-faint); cursor: pointer; font-size: 18px; padding: 4px; opacity: 0; transition: opacity 0.15s; }
+  .entry-card:hover .entry-card-delete { opacity: 1; }
+  .sidebar-footer { padding: 1rem 1.5rem; border-top: 1px solid var(--border); font-size: 11px; color: var(--ink-faint); text-align: center; flex-shrink: 0; }
+
+  .support-panel { padding: 1.5rem; display: flex; flex-direction: column; gap: 12px; }
+  .support-title { font-size: 13px; font-weight: 500; color: var(--ink); margin-bottom: 2px; }
+  .support-desc { font-size: 12px; color: var(--ink-muted); line-height: 1.6; margin-bottom: 4px; }
+  .support-divider { font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink-faint); padding: 4px 0 2px; font-weight: 500; }
+  .support-link { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 10px; text-decoration: none; border: 1px solid var(--border); background: var(--warm-white); transition: all 0.15s; }
+  .support-link:hover { background: var(--cream); border-color: var(--border-strong); transform: translateY(-1px); box-shadow: var(--shadow); }
+  .support-link.coffee:hover { background: var(--coffee-light); }
+  .support-link-icon { font-size: 22px; flex-shrink: 0; }
+  .support-link-label { font-size: 13px; font-weight: 500; color: var(--ink); display: block; }
+  .support-link-sub { font-size: 11px; color: var(--ink-muted); display: block; margin-top: 1px; }
+  .arrow { color: var(--ink-faint); font-size: 14px; }
+
+  .main { display: flex; flex-direction: column; min-height: 100vh; }
+  .topbar { display: flex; align-items: center; justify-content: space-between; padding: 1.25rem 2rem; border-bottom: 1px solid var(--border); background: var(--warm-white); position: sticky; top: 0; z-index: 10; }
+  .sidebar-toggle { background: none; border: 1px solid var(--border-strong); border-radius: 8px; padding: 7px 10px; cursor: pointer; font-size: 16px; color: var(--ink-muted); }
+  .topbar-logo { font-family: 'Playfair Display', serif; font-size: 17px; font-weight: 500; }
+  .topbar-logo span { color: var(--ember); font-style: italic; }
+  .mode-pills { display: flex; gap: 6px; background: var(--cream); border: 1px solid var(--border); border-radius: 10px; padding: 4px; }
+  .mode-pill { padding: 5px 14px; border-radius: 7px; font-size: 12px; font-weight: 500; border: none; background: none; color: var(--ink-muted); cursor: pointer; transition: all 0.15s; }
+  .mode-pill.active-burn { background: var(--ember); color: white; }
+  .mode-pill.active-tear { background: var(--tear); color: white; }
+
+  .journal-area { flex: 1; display: flex; flex-direction: column; align-items: center; padding: 3rem 1.5rem 2rem; }
+  .mood-section { width: 100%; max-width: 560px; margin-bottom: 1.5rem; }
+  .mood-label { font-size: 12px; color: var(--ink-faint); margin-bottom: 8px; display: block; }
+  .mood-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; -ms-overflow-style: none; white-space: nowrap; align-items: center; }
+  .mood-row::-webkit-scrollbar { display: none; }
+  .mood-btn { padding: 5px 12px; border-radius: 99px; font-size: 12px; border: 1px solid var(--border-strong); background: var(--warm-white); color: var(--ink-muted); cursor: pointer; transition: all 0.12s; flex-shrink: 0; white-space: nowrap; }
+  .mood-btn:hover { border-color: var(--ember-mid); color: var(--ink); }
+  .mood-btn.selected { background: var(--ember-light); border-color: var(--ember-mid); color: var(--ember); }
+  .mood-custom-row { display: flex; gap: 8px; margin-top: 8px; align-items: center; }
+  .mood-custom-input { flex: 1; padding: 5px 12px; border-radius: 99px; font-size: 12px; border: 1px solid var(--border-strong); background: var(--warm-white); color: var(--ink); outline: none; font-family: 'DM Sans', sans-serif; }
+  .mood-custom-input::placeholder { color: var(--ink-faint); }
+  .mood-custom-input:focus { border-color: var(--ember-mid); }
+  .mood-add-btn { padding: 5px 14px; border-radius: 99px; font-size: 12px; border: 1px solid var(--border-strong); background: var(--warm-white); color: var(--ink-muted); cursor: pointer; transition: all 0.12s; white-space: nowrap; flex-shrink: 0; }
+  .mood-add-btn:hover { background: var(--ember-light); color: var(--ember); border-color: var(--ember-mid); }
+
+  .paper { background: var(--warm-white); border: 1px solid var(--border); border-radius: 3px 12px 12px 12px; box-shadow: var(--shadow); padding: 2rem 2rem 1.5rem; position: relative; overflow: hidden; transform-origin: top center; width: 100%; max-width: 560px; }
+  .paper::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, var(--ember) 0%, var(--gold) 50%, var(--ember-mid) 100%); border-radius: 3px 12px 0 0; opacity: 0.6; }
+  .paper-label { font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-faint); margin-bottom: 12px; font-weight: 500; }
+  .journal-textarea { width: 100%; border: none; outline: none; resize: none; font-size: 16px; line-height: 1.9; color: var(--ink); background: transparent; font-family: 'Playfair Display', serif; min-height: 200px; font-style: italic; }
+  .journal-textarea::placeholder { color: var(--ink-faint); }
+  .paper-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 1rem; padding-top: 0.75rem; border-top: 1px solid var(--border); }
+  .char-count { font-size: 11px; color: var(--ink-faint); }
+  .date-stamp { font-size: 11px; color: var(--ink-faint); font-family: 'Playfair Display', serif; font-style: italic; }
+
+  .action-row { display: flex; gap: 10px; margin-top: 1.25rem; width: 100%; max-width: 560px; }
+  .action-btn { flex: 1; padding: 12px 16px; border-radius: 10px; font-size: 14px; font-weight: 500; cursor: pointer; border: 1px solid var(--border-strong); background: var(--warm-white); color: var(--ink-muted); transition: all 0.15s; font-family: 'DM Sans', sans-serif; }
+  .action-btn:disabled { opacity: 0.35; cursor: default; }
+  .save-btn { color: var(--tear); border-color: rgba(61,90,71,0.3); }
+  .save-btn:hover:not(:disabled) { background: var(--tear-light); color: var(--tear); }
+  .burn-btn { background: var(--ember); color: white; border-color: var(--ember); }
+  .burn-btn:hover:not(:disabled) { background: #B33D17; }
+  .tear-btn { background: var(--tear); color: white; border-color: var(--tear); }
+  .tear-btn:hover:not(:disabled) { background: #2E4435; }
+
+  @keyframes burnAway { 0%{transform:scale(1);opacity:1;filter:brightness(1)} 25%{filter:brightness(1.3) sepia(0.5) saturate(2);transform:scale(1.01)} 60%{filter:brightness(0.7) sepia(1) saturate(4);transform:scale(0.98) skewX(-1deg);opacity:0.6} 100%{transform:scale(0.9) skewX(-3deg);opacity:0;filter:brightness(0.1) sepia(1)} }
+  @keyframes tearAway { 0%{transform:translateX(0) rotate(0deg);opacity:1} 30%{transform:translateX(20px) rotate(2deg);opacity:1} 100%{transform:translateX(100vw) rotate(15deg) translateY(40px);opacity:0} }
+  .paper.burning { animation: burnAway 1.4s ease-in forwards; }
+  .paper.tearing { animation: tearAway 0.7s cubic-bezier(0.4,0,1,1) forwards; }
+
+  .result-area { display: none; flex-direction: column; align-items: center; text-align: center; width: 100%; max-width: 560px; padding: 2rem 0; }
+  .result-area.show { display: flex; }
+  .release-icon { font-size: 52px; margin-bottom: 1rem; animation: popIn 0.4s cubic-bezier(0.34,1.56,0.64,1); }
+  @keyframes popIn { from{transform:scale(0.5);opacity:0} to{transform:scale(1);opacity:1} }
+  .release-title { font-family: 'Playfair Display', serif; font-size: 22px; font-weight: 500; color: var(--ink); margin-bottom: 6px; }
+  .release-sub { font-size: 14px; color: var(--ink-muted); margin-bottom: 1.5rem; line-height: 1.6; }
+  .affirmation-card { background: var(--warm-white); border: 1px solid var(--border); border-radius: 12px; padding: 1.25rem 1.75rem; margin-bottom: 1.75rem; max-width: 420px; box-shadow: var(--shadow); }
+  .affirmation-label { font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold); margin-bottom: 8px; font-weight: 500; }
+  .affirmation-text { font-family: 'Playfair Display', serif; font-size: 17px; font-style: italic; color: var(--ink); line-height: 1.6; }
+  .result-btn { padding: 10px 22px; border-radius: 10px; font-size: 14px; font-weight: 500; cursor: pointer; border: 1px solid var(--ink); background: var(--ink); color: white; font-family: 'DM Sans', sans-serif; transition: background 0.12s; }
+  .result-btn:hover { background: #2E2C29; }
+
+  .entry-viewer { display: none; background: var(--warm-white); border: 1px solid var(--border); border-radius: 12px; padding: 2rem; width: 100%; max-width: 560px; box-shadow: var(--shadow); }
+  .entry-viewer.show { display: block; }
+  .entry-viewer-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border); }
+  .entry-viewer-date { font-size: 12px; color: var(--ink-faint); font-style: italic; }
+  .entry-viewer-close { background: none; border: none; font-size: 22px; color: var(--ink-faint); cursor: pointer; padding: 0 4px; line-height: 1; }
+  .entry-viewer-mood { display: inline-block; padding: 3px 10px; border-radius: 99px; font-size: 11px; background: var(--ember-light); color: var(--ember); margin-bottom: 12px; border: 1px solid rgba(200,69,26,0.2); }
+  .entry-viewer-text { font-family: 'Playfair Display', serif; font-size: 16px; font-style: italic; line-height: 1.9; color: var(--ink); white-space: pre-wrap; }
+
+  .overlay { display: none; position: fixed; inset: 0; background: rgba(28,26,23,0.4); z-index: 99; }
+  .overlay.show { display: block; }
+  #flame-canvas { position: fixed; inset: 0; pointer-events: none; z-index: 200; display: none; }
+  .toast { position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%) translateY(20px); background: var(--ink); color: white; padding: 10px 20px; border-radius: 10px; font-size: 13px; font-weight: 500; opacity: 0; transition: all 0.3s; z-index: 300; white-space: nowrap; }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<canvas id="flame-canvas"></canvas>
+<div class="overlay" id="overlay" onclick="closeSidebar()"></div>
+<div class="toast" id="toast"></div>
+
+<div class="shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="logo">Keep Me <span>Going</span></div>
+      <div class="sidebar-sub">Your private journal</div>
+    </div>
+    <div class="tab-row">
+      <button class="tab active" id="tab-journal" onclick="switchTab('journal')">My Journal</button>
+      <button class="tab" id="tab-support" onclick="switchTab('support')">Support Us</button>
+    </div>
+
+    <div class="tab-panel active" id="panel-journal">
+      <div id="entries-list" style="flex:1;overflow-y:auto;"></div>
+      <div class="sidebar-footer">Stored privately on your device only</div>
+    </div>
+
+    <div class="tab-panel" id="panel-support">
+      <div class="support-panel">
+        <div>
+          <div class="support-title">Love using Keep Me Going?</div>
+          <div class="support-desc">This journal is free, always. If it's helped you, here are a few ways to support the work behind it.</div>
+        </div>
+        <div class="support-divider">Buy our products</div>
+        <a class="support-link" href="https://www.ebay.com/usr/keepmegoing325" target="_blank">
+          <div class="support-link-icon">🛍️</div>
+          <div style="flex:1;">
+            <span class="support-link-label">Shop on eBay</span>
+            <span class="support-link-sub">Stickers, journals &amp; mood trackers</span>
+          </div>
+          <span class="arrow">→</span>
+        </a>
+        <a class="support-link" href="https://payhip.com/KeepMeGoing" target="_blank">
+          <div class="support-link-icon">📖</div>
+          <div style="flex:1;">
+            <span class="support-link-label">Download on Payhip</span>
+            <span class="support-link-sub">Downloadable stickers, mood tracker &amp; journal</span>
+          </div>
+          <span class="arrow">→</span>
+        </a>
+        <div class="support-divider">Show some love</div>
+        <a class="support-link coffee" href="https://buymeacoffee.com/keepmegoing" target="_blank">
+          <div class="support-link-icon">☕</div>
+          <div style="flex:1;">
+            <span class="support-link-label">Buy me a coffee</span>
+            <span class="support-link-sub">Every cup keeps this going ♡</span>
+          </div>
+          <span class="arrow">→</span>
+        </a>
+        <div style="font-size:11px;color:var(--ink-faint);text-align:center;margin-top:8px;line-height:1.6;">Made with care in Australia 🌿<br>Keep Me Going © 2026</div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <button class="sidebar-toggle" onclick="toggleSidebar()">☰</button>
+      <div class="topbar-logo">Keep Me <span>Going</span></div>
+      <div class="mode-pills">
+        <button class="mode-pill active-burn" id="pill-burn" onclick="setMode('burn')">🔥 Burn</button>
+        <button class="mode-pill" id="pill-tear" onclick="setMode('tear')">✂️ Tear</button>
+      </div>
+    </div>
+
+    <div class="journal-area">
+      <div id="write-view" style="width:100%;max-width:560px;display:flex;flex-direction:column;align-items:center;">
+        <div class="mood-section" id="mood-section">
+          <span class="mood-label">How are you feeling?</span>
+          <div class="mood-row" id="mood-row">
+            <button class="mood-btn" onclick="selectMood(this,'Overwhelmed')">Overwhelmed</button>
+            <button class="mood-btn" onclick="selectMood(this,'Angry')">Angry</button>
+            <button class="mood-btn" onclick="selectMood(this,'Anxious')">Anxious</button>
+            <button class="mood-btn" onclick="selectMood(this,'Sad')">Sad</button>
+            <button class="mood-btn" onclick="selectMood(this,'Frustrated')">Frustrated</button>
+            <button class="mood-btn" onclick="selectMood(this,'Hopeful')">Hopeful</button>
+            <button class="mood-btn" onclick="selectMood(this,'Grateful')">Grateful</button>
+          </div>
+          <div class="mood-custom-row">
+            <input class="mood-custom-input" id="custom-mood-input" type="text" placeholder="Add your own mood…" maxlength="24" onkeydown="if(event.key==='Enter')addCustomMood()">
+            <button class="mood-add-btn" onclick="addCustomMood()">+ Add</button>
+          </div>
+        </div>
+        <div class="paper" id="paper">
+          <div class="paper-label">Write it down</div>
+          <textarea class="journal-textarea" id="journal" placeholder="Whatever you're carrying right now… write it here. No one will ever read this." maxlength="2000" oninput="onInput()"></textarea>
+          <div class="paper-footer">
+            <span class="char-count"><span id="count">0</span> / 2000</span>
+            <span class="date-stamp" id="date-stamp"></span>
+          </div>
+        </div>
+        <div class="action-row" id="action-row">
+          <button class="action-btn save-btn" id="save-btn" onclick="saveEntry()" disabled>Save to journal</button>
+          <button class="action-btn burn-btn" id="release-btn" onclick="releaseEntry()" disabled>Burn it</button>
+        </div>
+      </div>
+
+      <div class="result-area" id="result-area">
+        <div class="release-icon" id="result-icon">🔥</div>
+        <div class="release-title" id="result-title">Released.</div>
+        <div class="release-sub" id="result-sub">That energy no longer belongs to you.</div>
+        <div class="affirmation-card">
+          <div class="affirmation-label">A reminder for you</div>
+          <div class="affirmation-text" id="affirmation-text"></div>
+        </div>
+        <button class="result-btn" onclick="resetWrite()">Write again</button>
+      </div>
+
+      <div class="entry-viewer" id="entry-viewer">
+        <div class="entry-viewer-header">
+          <div class="entry-viewer-date" id="viewer-date"></div>
+          <button class="entry-viewer-close" onclick="closeViewer()">×</button>
+        </div>
+        <div class="entry-viewer-mood" id="viewer-mood" style="display:none"></div>
+        <div class="entry-viewer-text" id="viewer-text"></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+const AFFIRMATIONS=["You are not your bad days.","Releasing is not giving up — it's making room.","You've survived 100% of your hard days so far.","Lighter now. Keep going.","That thought was visiting. It doesn't live here anymore.","You are allowed to let this go.","Every release is an act of courage.","You don't have to carry everything at once.","Progress, not perfection.","Feeling it fully is how you move through it.","You are stronger than what's weighing on you.","This moment does not define you."];
+let mode='burn',selectedMood='';
+function setDateStamp(){document.getElementById('date-stamp').textContent=new Date().toLocaleDateString('en-AU',{weekday:'long',day:'numeric',month:'long',year:'numeric'});}
+function setMode(m){mode=m;document.getElementById('pill-burn').className='mode-pill'+(m==='burn'?' active-burn':'');document.getElementById('pill-tear').className='mode-pill'+(m==='tear'?' active-tear':'');const b=document.getElementById('release-btn');b.textContent=m==='burn'?'Burn it':'Tear it out';b.className='action-btn '+(m==='burn'?'burn-btn':'tear-btn');}
+function selectMood(btn,mood){document.querySelectorAll('.mood-btn').forEach(b=>b.classList.remove('selected'));btn.classList.add('selected');selectedMood=mood;}
+function onInput(){const v=document.getElementById('journal').value;document.getElementById('count').textContent=v.length;const h=v.trim().length>0;document.getElementById('save-btn').disabled=!h;document.getElementById('release-btn').disabled=!h;}
+function getEntries(){try{return JSON.parse(localStorage.getItem('kmg_entries')||'[]');}catch{return[];}}
+function saveEntries(a){localStorage.setItem('kmg_entries',JSON.stringify(a));}
+function saveEntry(){const t=document.getElementById('journal').value.trim();if(!t)return;const e=getEntries();e.unshift({id:Date.now(),text:t,mood:selectedMood,date:new Date().toISOString()});saveEntries(e);showToast('Saved to your journal');renderEntries();}
+function releaseEntry(){const t=document.getElementById('journal').value.trim();if(!t)return;const paper=document.getElementById('paper');document.getElementById('action-row').style.display='none';document.getElementById('mood-section').style.display='none';if(mode==='burn'){paper.classList.add('burning');startFlames();setTimeout(()=>{paper.style.display='none';stopFlames();showResult();},1500);}else{paper.classList.add('tearing');setTimeout(()=>{paper.style.display='none';showResult();},800);}}
+function showResult(){document.getElementById('result-icon').textContent=mode==='burn'?'🔥':'✂️';document.getElementById('result-title').textContent=mode==='burn'?'Released.':'Torn away.';document.getElementById('result-sub').textContent=mode==='burn'?'That energy no longer belongs to you.':'You chose to let it go. That takes strength.';document.getElementById('affirmation-text').textContent=AFFIRMATIONS[Math.floor(Math.random()*AFFIRMATIONS.length)];document.getElementById('result-area').classList.add('show');}
+function resetWrite(){const paper=document.getElementById('paper');paper.className='paper';paper.style.display='block';document.getElementById('journal').value='';document.getElementById('count').textContent='0';document.getElementById('save-btn').disabled=true;document.getElementById('release-btn').disabled=true;document.getElementById('result-area').classList.remove('show');document.getElementById('action-row').style.display='flex';document.getElementById('mood-section').style.display='block';document.querySelectorAll('.mood-btn').forEach(b=>b.classList.remove('selected'));selectedMood='';closeViewer();}
+function switchTab(tab){['journal','support'].forEach(t=>{document.getElementById('tab-'+t).classList.toggle('active',t===tab);document.getElementById('panel-'+t).classList.toggle('active',t===tab);});}
+function renderEntries(){const entries=getEntries();const list=document.getElementById('entries-list');if(!entries.length){list.innerHTML='<div class="empty-state"><span class="icon">📖</span>No saved entries yet.<br>Write something and tap "Save to journal."</div>';return;}list.innerHTML=entries.map(e=>{const d=new Date(e.date);const label=d.toLocaleDateString('en-AU',{day:'numeric',month:'short',year:'numeric'});return`<div class="entry-card" onclick="viewEntry(${e.id})"><div class="entry-card-date"><span class="dot-saved"></span>${label}${e.mood?' · '+e.mood:''}</div><div class="entry-card-preview">${e.text.replace(/</g,'&lt;')}</div><button class="entry-card-delete" onclick="deleteEntry(event,${e.id})">×</button></div>`;}).join('');}
+function viewEntry(id){const entry=getEntries().find(e=>e.id===id);if(!entry)return;document.getElementById('write-view').style.display='none';document.getElementById('result-area').classList.remove('show');document.getElementById('entry-viewer').classList.add('show');document.getElementById('viewer-date').textContent=new Date(entry.date).toLocaleDateString('en-AU',{weekday:'long',day:'numeric',month:'long',year:'numeric'});const m=document.getElementById('viewer-mood');if(entry.mood){m.textContent=entry.mood;m.style.display='inline-block';}else{m.style.display='none';}document.getElementById('viewer-text').textContent=entry.text;closeSidebar();}
+function closeViewer(){document.getElementById('entry-viewer').classList.remove('show');document.getElementById('write-view').style.display='flex';}
+function deleteEntry(e,id){e.stopPropagation();saveEntries(getEntries().filter(en=>en.id!==id));renderEntries();}
+function toggleSidebar(){document.getElementById('sidebar').classList.toggle('open');document.getElementById('overlay').classList.toggle('show');}
+function closeSidebar(){document.getElementById('sidebar').classList.remove('open');document.getElementById('overlay').classList.remove('show');}
+function startFlames(){const canvas=document.getElementById('flame-canvas');canvas.style.display='block';canvas.width=window.innerWidth;canvas.height=window.innerHeight;const ctx=canvas.getContext('2d');let particles=[],running=true,frame=0;canvas._stop=()=>running=false;function spawn(){const cx=window.innerWidth/2;particles.push({x:cx+(Math.random()-0.5)*200,y:window.innerHeight*0.6,size:8+Math.random()*18,vx:(Math.random()-0.5)*2,vy:-(2+Math.random()*3),life:1,decay:0.01+Math.random()*0.015,hue:10+Math.random()*35});}function draw(){if(!running){ctx.clearRect(0,0,canvas.width,canvas.height);return;}ctx.clearRect(0,0,canvas.width,canvas.height);frame++;if(frame%2===0){spawn();spawn();spawn();}particles=particles.filter(p=>p.life>0);particles.forEach(p=>{p.x+=p.vx+Math.sin(frame*0.05+p.y)*0.4;p.y+=p.vy;p.life-=p.decay;p.vx+=(Math.random()-0.5)*0.2;ctx.save();ctx.globalAlpha=Math.min(p.life*1.2,0.85);ctx.fillStyle=`hsl(${p.hue},100%,${35+(1-p.life)*25}%)`;ctx.beginPath();ctx.ellipse(p.x,p.y,p.size*0.45,p.size,0,0,Math.PI*2);ctx.fill();ctx.restore();});requestAnimationFrame(draw);}draw();}
+function stopFlames(){const c=document.getElementById('flame-canvas');if(c._stop)c._stop();c.style.display='none';}
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500);}
+function addCustomMood(){const input=document.getElementById('custom-mood-input');const val=input.value.trim();if(!val)return;const row=document.getElementById('mood-row');const btn=document.createElement('button');btn.className='mood-btn';btn.textContent=val;btn.onclick=function(){selectMood(this,val);};row.appendChild(btn);input.value='';selectMood(btn,val);setTimeout(()=>btn.scrollIntoView({behavior:'smooth',inline:'end',block:'nearest'}),50);}
+setDateStamp();setMode('burn');renderEntries();
+</script>
+</body>
+</html>
